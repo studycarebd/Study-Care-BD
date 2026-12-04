@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Panel | Study Care BD</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;
+ background:#f1f5fb;color:#222
+}
+header{
+ background:#0756a3;color:white;padding:22px 15px;text-align:center
+}
+header h1{margin:0}
+main{max-width:800px;margin:auto;padding:15px}
+.card{
+ background:white;padding:20px;margin:15px 0;
+ border-radius:12px;box-shadow:0 2px 9px #ddd
+}
+h2{color:#0756a3;margin-top:0}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input,select,textarea{
+ width:100%;padding:12px;border:1px solid #bbb;
+ border-radius:7px;font-size:16px;background:white
+}
+textarea{min-height:95px;resize:vertical}
+button{
+ border:0;border-radius:8px;padding:13px 18px;
+ background:#0756a3;color:white;font-size:16px;
+ cursor:pointer;margin-top:12px
+}
+button.secondary{background:#526477}
+button:disabled{opacity:.6}
+.optionbox,.partbox{
+ background:#f5f8fc;border:1px solid #ddd;
+ padding:12px;border-radius:8px;margin-top:12px
+}
+#message{
+ padding:12px;border-radius:8px;margin-top:15px;
+ white-space:pre-wrap;display:none
+}
+.success{background:#e1f6e9;color:#126536}
+.error{background:#ffeded;color:#a00000}
+small{color:#666}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Study Care BD</h1>
+<p>Question Bank Administration Panel</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Admin Authentication</h2>
+<label>Admin API Key</label>
+<input type="password" id="adminKey"
+ placeholder="আপনার Admin API Key লিখুন">
+<small>Key এই ফাইলে সংরক্ষণ করা হবে না।</small>
+</div>
+
+<div class="card">
+<h2>নতুন প্রশ্ন যুক্ত করুন</h2>
+
+<label>শ্রেণি</label>
+<select id="class">
+<option value="">শ্রেণি নির্বাচন করুন</option>
+<option value="6">ষষ্ঠ শ্রেণি</option>
+<option value="7">সপ্তম শ্রেণি</option>
+<option value="8">অষ্টম শ্রেণি</option>
+<option value="9">নবম শ্রেণি</option>
+<option value="10">দশম শ্রেণি</option>
+<option value="ssc">SSC</option>
+</select>
+
+<label>বিষয়</label>
+<input id="subject" placeholder="যেমন: গণিত">
+
+<label>অধ্যায়</label>
+<input id="chapter" placeholder="যেমন: প্রথম অধ্যায়">
+
+<label>প্রশ্নের ধরন</label>
+<select id="type" onchange="changeType()">
+<option value="mcq">MCQ</option>
+<option value="cq">সৃজনশীল প্রশ্ন</option>
+<option value="short">সংক্ষিপ্ত প্রশ্ন</option>
+</select>
+
+<label>প্রশ্ন</label>
+<textarea id="question" placeholder="প্রশ্ন লিখুন"></textarea>
+
+<div id="mcqFields">
+<h3>MCQ-এর চারটি অপশন</h3>
+<div class="optionbox">
+<label>ক</label>
+<input id="optA" placeholder="প্রথম অপশন">
+<label>খ</label>
+<input id="optB" placeholder="দ্বিতীয় অপশন">
+<label>গ</label>
+<input id="optC" placeholder="তৃতীয় অপশন">
+<label>ঘ</label>
+<input id="optD" placeholder="চতুর্থ অপশন">
+<label>সঠিক উত্তর</label>
+<select id="correct">
+<option value="ক">ক</option>
+<option value="খ">খ</option>
+<option value="গ">গ</option>
+<option value="ঘ">ঘ</option>
+</select>
+</div>
+</div>
+
+<div id="cqFields" style="display:none">
+<h3>সৃজনশীল প্রশ্নের অংশ</h3>
+<div id="parts"></div>
+<button type="button" class="secondary" onclick="addPart()">
++ নতুন অংশ যোগ করুন
+</button>
+</div>
+
+<div id="answerFields" style="display:none">
+<label>উত্তর</label>
+<textarea id="answer" placeholder="সংক্ষিপ্ত প্রশ্নের উত্তর লিখুন"></textarea>
+</div>
+
+<label>প্রশ্নের উৎস</label>
+<select id="source">
+<option value="textbook">পাঠ্যবই</option>
+<option value="board">বোর্ড প্রশ্ন</option>
+<option value="practice">অতিরিক্ত অনুশীলন</option>
+</select>
+
+<button id="saveBtn" onclick="saveQuestion()">
+Database-এ প্রশ্ন সংরক্ষণ করুন
+</button>
+
+<div id="message"></div>
+</div>
+
+</main>
+
+<script>
+function changeType(){
+ const type=document.getElementById("type").value;
+ document.getElementById("mcqFields").style.display=
+   type==="mcq"?"block":"none";
+ document.getElementById("cqFields").style.display=
+   type==="cq"?"block":"none";
+ document.getElementById("answerFields").style.display=
+   type==="short"?"block":"none";
+}
+
+let partCount=0;
+
+function addPart(){
+ if(partCount>=4){
+   alert("সর্বোচ্চ চারটি অংশ যোগ করা যাবে।");
+   return;
+ }
+ partCount++;
+ const box=document.createElement("div");
+ box.className="partbox";
+ box.innerHTML=`
+ <h4>অংশ ${partCount}</h4>
+ <label>অংশের নাম</label>
+ <input class="partLabel" value="${["ক","খ","গ","ঘ"][partCount-1]}">
+ <label>উপপ্রশ্ন</label>
+ <textarea class="partQuestion" placeholder="উপপ্রশ্ন লিখুন"></textarea>
+ <label>উত্তর</label>
+ <textarea class="partAnswer" placeholder="উত্তর লিখুন"></textarea>
+ <label>নম্বর</label>
+ <input class="partMarks" type="number" min="1" value="1">
+ `;
+ document.getElementById("parts").appendChild(box);
+}
+
+function showMessage(text,success){
+ const box=document.getElementById("message");
+ box.textContent=text;
+ box.className=success?"success":"error";
+ box.style.display="block";
+}
+
+async function saveQuestion(){
+ const btn=document.getElementById("saveBtn");
+ const key=document.getElementById("adminKey").value.trim();
+ const classLevel=document.getElementById("class").value;
+ const subject=document.getElementById("subject").value.trim();
+ const chapter=document.getElementById("chapter").value.trim();
+ const type=document.getElementById("type").value;
+ const question=document.getElementById("question").value.trim();
+
+ if(!key||!classLevel||!subject||!chapter||!question){
+   showMessage("সব প্রয়োজনীয় তথ্য পূরণ করুন।",false);
+   return;
+ }
+
+ let options=[];
+ let answer="";
+
+ if(type==="mcq"){
+   options=[
+    document.getElementById("optA").value.trim(),
+    document.getElementById("optB").value.trim(),
+    document.getElementById("optC").value.trim(),
+    document.getElementById("optD").value.trim()
+   ];
+   if(options.some(x=>!x)){
+     showMessage("চারটি অপশন পূরণ করুন।",false);
+     return;
+   }
+   answer=document.getElementById("correct").value;
+ }
+
+ let cqParts=[];
+
+ if(type==="cq"){
+   const boxes=document.querySelectorAll(".partbox");
+   if(!boxes.length){
+     showMessage("সৃজনশীল প্রশ্নের অন্তত একটি অংশ যোগ করুন।",false);
+     return;
+   }
+
+   for(const box of boxes){
+     const label=box.querySelector(".partLabel").value.trim();
+     const q=box.querySelector(".partQuestion").value.trim();
+     const a=box.querySelector(".partAnswer").value.trim();
+     const marks=Number(box.querySelector(".partMarks").value)||1;
+
+     if(!q){
+       showMessage("প্রতিটি অংশের উপপ্রশ্ন লিখুন।",false);
+       return;
+     }
+     cqParts.push({
+       label,question:q,answer:a,marks
+     });
+   }
+ }
+
+ if(type==="short"){
+   answer=document.getElementById("answer").value.trim();
+   if(!answer){
+     showMessage("উত্তর লিখুন।",false);
+     return;
+   }
+ }
+
+ const payload={
+   class_level:classLevel,
+   subject,
+   chapter,
+   question_type:type,
+   question_text:question,
+   answer_text:answer,
+   options,
+   cq_parts:cqParts,
+   source:document.getElementById("source").value
+ };
+
+ btn.disabled=true;
+ btn.textContent="সংরক্ষণ হচ্ছে...";
+
+ try{
+   const response=await fetch("/api/questions",{
+     method:"POST",
+     headers:{
+       "Content-Type":"application/json",
+       "X-Admin-Key":key
+     },
+     body:JSON.stringify(payload)
+   });
+
+   const data=await response.json();
+
+   if(!response.ok||!data.success){
+     throw new Error(data.message||"প্রশ্ন সংরক্ষণ করা যায়নি");
+   }
+
+   showMessage(
+     "সফলভাবে প্রশ্ন সংরক্ষিত হয়েছে। Question ID: "+data.id,
+     true
+   );
+
+   document.getElementById("question").value="";
+   ["optA","optB","optC","optD","answer"].forEach(id=>{
+     document.getElementById(id).value="";
+   });
+   document.getElementById("parts").innerHTML="";
+   partCount=0;
+
+ }catch(error){
+   showMessage("সমস্যা: "+error.message,false);
+ }finally{
+   btn.disabled=false;
+   btn.textContent="Database-এ প্রশ্ন সংরক্ষণ করুন";
+ }
+}
+
+changeType();
+</script>
+
+</body>
+</html>
