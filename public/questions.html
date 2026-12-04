@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Question Bank | Study Care BD</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
+  background: #f1f5fb;
+  color: #222;
+}
+
+header {
+  background: #0756a3;
+  color: white;
+  padding: 22px 15px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+nav {
+  background: white;
+  padding: 12px;
+  text-align: center;
+  box-shadow: 0 2px 5px #ddd;
+}
+
+nav a {
+  color: #0756a3;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px #ddd;
+}
+
+h2 {
+  color: #0756a3;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+
+select {
+  width: 100%;
+  padding: 13px;
+  font-size: 16px;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+  background: white;
+}
+
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  background: #0756a3;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #03447f;
+}
+
+.question {
+  padding: 18px;
+  margin-top: 15px;
+  background: #f8fafc;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+}
+
+.option {
+  display: block;
+  margin: 10px 0;
+  padding: 12px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+}
+
+.answer {
+  color: #087c39;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.notice {
+  background: #fff7df;
+  border: 1px solid #f0d58a;
+  padding: 14px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+footer {
+  background: #0756a3;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 17px;
+  }
+
+  header h1 {
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Study Care BD</h1>
+  <p>Question Bank | Class 6–10 & SSC</p>
+</header>
+
+<nav>
+  <a href="index.html">⌂ হোম পেজে ফিরে যান</a>
+</nav>
+
+<main>
+
+<div class="card">
+  <h2>বিষয়ভিত্তিক প্রশ্ন ব্যাংক</h2>
+  <p>শ্রেণি, বিষয়, অধ্যায় ও প্রশ্নের ধরন নির্বাচন করুন।</p>
+
+  <label for="class">শ্রেণি নির্বাচন</label>
+  <select id="class">
+    <option value="">শ্রেণি নির্বাচন করুন</option>
+    <option value="6">ষষ্ঠ শ্রেণি</option>
+    <option value="7">সপ্তম শ্রেণি</option>
+    <option value="8">অষ্টম শ্রেণি</option>
+    <option value="9">নবম শ্রেণি</option>
+    <option value="10">দশম শ্রেণি</option>
+    <option value="ssc">SSC পরীক্ষার্থী</option>
+  </select>
+
+  <label for="subject">বিষয় নির্বাচন</label>
+  <select id="subject">
+    <option value="">আগে শ্রেণি নির্বাচন করুন</option>
+  </select>
+
+  <label for="chapter">অধ্যায় নির্বাচন</label>
+  <select id="chapter">
+    <option value="">আগে বিষয় নির্বাচন করুন</option>
+  </select>
+
+  <label for="type">প্রশ্নের ধরন</label>
+  <select id="type">
+    <option value="mcq">MCQ প্রশ্ন</option>
+    <option value="cq">সৃজনশীল প্রশ্ন</option>
+    <option value="all">সব প্রশ্ন</option>
+  </select>
+
+  <button onclick="showQuestions()">
+    প্রশ্ন দেখুন
+  </button>
+</div>
+
+<div class="card" id="result">
+  <h2>প্রশ্নের তালিকা</h2>
+  <p>উপরের তথ্য নির্বাচন করে প্রশ্ন দেখুন।</p>
+</div>
+
+</main>
+
+<footer>
+  © 2026 Study Care BD | All Rights Reserved
+</footer>
+
+<script>
+const subjects = {
+  "6": [
+    "বাংলা",
+    "English",
+    "গণিত",
+    "বিজ্ঞান",
+    "বাংলাদেশ ও বিশ্বপরিচয়",
+    "ICT"
+  ],
+
+  "7": [
+    "বাংলা",
+    "English",
+    "গণিত",
+    "বিজ্ঞান",
+    "বাংলাদেশ ও বিশ্বপরিচয়",
+    "ICT"
+  ],
+
+  "8": [
+    "বাংলা",
+    "English",
+    "গণিত",
+    "বিজ্ঞান",
+    "বাংলাদেশ ও বিশ্বপরিচয়",
+    "ICT"
+  ],
+
+  "9": [
+    "বাংলা",
+    "English",
+    "গণিত",
+    "পদার্থবিজ্ঞান",
+    "রসায়ন",
+    "জীববিজ্ঞান",
+    "বাংলাদেশ ও বিশ্বপরিচয়",
+    "ICT"
+  ],
+
+  "10": [
+    "বাংলা",
+    "English",
+    "গণিত",
+    "পদার্থবিজ্ঞান",
+    "রসায়ন",
+    "জীববিজ্ঞান",
+    "বাংলাদেশ ও বিশ্বপরিচয়",
+    "ICT"
+  ],
+
+  "ssc": [
+    "বাংলা",
+    "English",
+    "গণিত",
+    "পদার্থবিজ্ঞান",
+    "রসায়ন",
+    "জীববিজ্ঞান",
+    "বাংলাদেশ ও বিশ্বপরিচয়",
+    "ICT"
+  ]
+};
+
+const classSelect = document.getElementById("class");
+const subjectSelect = document.getElementById("subject");
+const chapterSelect = document.getElementById("chapter");
+
+classSelect.addEventListener("change", function() {
+  subjectSelect.innerHTML =
+    '<option value="">বিষয় নির্বাচন করুন</option>';
+
+  chapterSelect.innerHTML =
+    '<option value="">অধ্যায় নির্বাচন করুন</option>';
+
+  const selectedClass = classSelect.value;
+
+  if (subjects[selectedClass]) {
+    subjects[selectedClass].forEach(function(subject) {
+      const option = document.createElement("option");
+      option.value = subject;
+      option.textContent = subject;
+      subjectSelect.appendChild(option);
+    });
+  }
+});
+
+subjectSelect.addEventListener("change", function() {
+  chapterSelect.innerHTML =
+    '<option value="">অধ্যায় নির্বাচন করুন</option>';
+
+  for (let i = 1; i <= 15; i++) {
+    const option = document.createElement("option");
+
+    option.value = i;
+    option.textContent = "অধ্যায় " + i;
+
+    chapterSelect.appendChild(option);
+  }
+});
+
+function showQuestions() {
+  const selectedClass = classSelect.value;
+  const selectedSubject = subjectSelect.value;
+  const selectedChapter = chapterSelect.value;
+  const selectedType = document.getElementById("type").value;
+
+  if (!selectedClass || !selectedSubject || !selectedChapter) {
+    alert("শ্রেণি, বিষয় ও অধ্যায় নির্বাচন করুন।");
+    return;
+  }
+
+  const className =
+    selectedClass === "ssc"
+    ? "SSC"
+    : selectedClass + "ম শ্রেণি";
+
+  document.getElementById("result").innerHTML = `
+    <h2>নির্বাচিত প্রশ্নের বিভাগ</h2>
+
+    <p><b>শ্রেণি:</b> ${className}</p>
+    <p><b>বিষয়:</b> ${selectedSubject}</p>
+    <p><b>অধ্যায়:</b> ${selectedChapter}</p>
+
+    <p><b>প্রশ্নের ধরন:</b>
+    ${
+      selectedType === "mcq"
+      ? "MCQ"
+      : selectedType === "cq"
+      ? "সৃজনশীল"
+      : "সব প্রশ্ন"
+    }</p>
+
+    <div class="notice">
+      প্রশ্ন ব্যাংকের ডাটাবেজ এখনো সংযুক্ত করা হয়নি।
+      পরবর্তী ধাপে প্রকৃত পাঠ্যবই ও বোর্ডভিত্তিক
+      প্রশ্ন সংযুক্ত করা হবে।
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
