@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Panel | Study Care BD</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -12,60 +13,79 @@ body{
  background:#f1f5fb;color:#222
 }
 header{
- background:#0756a3;color:white;padding:22px 15px;text-align:center
+ background:#0756a3;color:white;
+ padding:22px 15px;text-align:center
 }
 header h1{margin:0}
-main{max-width:800px;margin:auto;padding:15px}
+main{max-width:900px;margin:auto;padding:15px}
 .card{
  background:white;padding:20px;margin:15px 0;
  border-radius:12px;box-shadow:0 2px 9px #ddd
 }
 h2{color:#0756a3;margin-top:0}
-label{display:block;font-weight:bold;margin:16px 0 7px}
-input,select,textarea{
- width:100%;padding:12px;border:1px solid #bbb;
- border-radius:7px;font-size:16px;background:white
+label{
+ display:block;font-weight:bold;
+ margin:15px 0 7px
 }
-textarea{min-height:95px;resize:vertical}
+input,select,textarea{
+ width:100%;padding:12px;
+ border:1px solid #bbb;border-radius:7px;
+ font-size:16px;background:white
+}
+textarea{
+ min-height:260px;resize:vertical;
+ line-height:1.8
+}
 button{
  border:0;border-radius:8px;padding:13px 18px;
- background:#0756a3;color:white;font-size:16px;
- cursor:pointer;margin-top:12px
+ background:#0756a3;color:white;
+ font-size:16px;cursor:pointer;margin-top:12px
 }
-button.secondary{background:#526477}
-button:disabled{opacity:.6}
-.optionbox,.partbox{
- background:#f5f8fc;border:1px solid #ddd;
- padding:12px;border-radius:8px;margin-top:12px
+button:disabled{opacity:.5}
+.secondary{background:#526477}
+.notice{
+ background:#fff7df;padding:12px;
+ border-radius:8px;margin:12px 0;
+ line-height:1.7
 }
 #message{
- padding:12px;border-radius:8px;margin-top:15px;
- white-space:pre-wrap;display:none
+ padding:12px;border-radius:8px;
+ margin-top:15px;white-space:pre-wrap;
+ display:none;line-height:1.7
 }
 .success{background:#e1f6e9;color:#126536}
 .error{background:#ffeded;color:#a00000}
+#preview{
+ background:#f5f8fc;padding:12px;
+ border-radius:8px;margin-top:15px;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.7;display:none
+}
 small{color:#666}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>Study Care BD</h1>
-<p>Question Bank Administration Panel</p>
+<p>Question Bank | Admin Panel</p>
 </header>
 
 <main>
 
 <div class="card">
-<h2>Admin Authentication</h2>
+<h2>১. Admin Authentication</h2>
+
 <label>Admin API Key</label>
 <input type="password" id="adminKey"
- placeholder="আপনার Admin API Key লিখুন">
-<small>Key এই ফাইলে সংরক্ষণ করা হবে না।</small>
+placeholder="Admin API Key লিখুন">
+
 </div>
 
 <div class="card">
-<h2>নতুন প্রশ্ন যুক্ত করুন</h2>
+
+<h2>২. প্রশ্নের তথ্য নির্বাচন</h2>
 
 <label>শ্রেণি</label>
 <select id="class">
@@ -86,47 +106,10 @@ small{color:#666}
 
 <label>প্রশ্নের ধরন</label>
 <select id="type" onchange="changeType()">
-<option value="mcq">MCQ</option>
+<option value="mcq">MCQ প্রশ্ন</option>
+<option value="short">সংক্ষিপ্ত প্রশ্ন ও উত্তর</option>
 <option value="cq">সৃজনশীল প্রশ্ন</option>
-<option value="short">সংক্ষিপ্ত প্রশ্ন</option>
 </select>
-
-<label>প্রশ্ন</label>
-<textarea id="question" placeholder="প্রশ্ন লিখুন"></textarea>
-
-<div id="mcqFields">
-<h3>MCQ-এর চারটি অপশন</h3>
-<div class="optionbox">
-<label>ক</label>
-<input id="optA" placeholder="প্রথম অপশন">
-<label>খ</label>
-<input id="optB" placeholder="দ্বিতীয় অপশন">
-<label>গ</label>
-<input id="optC" placeholder="তৃতীয় অপশন">
-<label>ঘ</label>
-<input id="optD" placeholder="চতুর্থ অপশন">
-<label>সঠিক উত্তর</label>
-<select id="correct">
-<option value="ক">ক</option>
-<option value="খ">খ</option>
-<option value="গ">গ</option>
-<option value="ঘ">ঘ</option>
-</select>
-</div>
-</div>
-
-<div id="cqFields" style="display:none">
-<h3>সৃজনশীল প্রশ্নের অংশ</h3>
-<div id="parts"></div>
-<button type="button" class="secondary" onclick="addPart()">
-+ নতুন অংশ যোগ করুন
-</button>
-</div>
-
-<div id="answerFields" style="display:none">
-<label>উত্তর</label>
-<textarea id="answer" placeholder="সংক্ষিপ্ত প্রশ্নের উত্তর লিখুন"></textarea>
-</div>
 
 <label>প্রশ্নের উৎস</label>
 <select id="source">
@@ -135,173 +118,282 @@ small{color:#666}
 <option value="practice">অতিরিক্ত অনুশীলন</option>
 </select>
 
-<button id="saveBtn" onclick="saveQuestion()">
-Database-এ প্রশ্ন সংরক্ষণ করুন
+<label>কঠিনতার মাত্রা</label>
+<select id="difficulty">
+<option value="easy">সহজ</option>
+<option value="medium" selected>মাঝারি</option>
+<option value="hard">কঠিন</option>
+</select>
+
+</div>
+
+<div class="card">
+
+<h2>৩. প্রশ্ন Import করুন</h2>
+
+<div class="notice">
+প্রতিটি প্রশ্ন নির্দিষ্ট ফরম্যাটে লিখবেন।
+একাধিক প্রশ্নের মধ্যে আলাদা লাইনে
+<code>---</code> ব্যবহার করবেন।
+সর্বোচ্চ ৫০০টি প্রশ্ন একবারে Import করা যাবে।
+</div>
+
+<div id="mcqFormat">
+
+<h3>MCQ ফরম্যাট</h3>
+<small>প্রশ্ন, চারটি অপশন, সঠিক উত্তর ও ব্যাখ্যা।</small>
+
+<textarea id="mcqContent" placeholder="প্রশ্ন: বাংলাদেশের রাজধানীর নাম কী?
+ক) চট্টগ্রাম
+খ) ঢাকা
+গ) খুলনা
+ঘ) রাজশাহী
+সঠিক উত্তর: খ
+ব্যাখ্যা: ঢাকা বাংলাদেশের রাজধানী।
+
+---
+
+প্রশ্ন: ...
+ক) ...
+খ) ...
+গ) ...
+ঘ) ...
+সঠিক উত্তর: ...
+ব্যাখ্যা: ..."></textarea>
+
+</div>
+
+<div id="shortFormat" style="display:none">
+
+<h3>সংক্ষিপ্ত প্রশ্ন ও উত্তর ফরম্যাট</h3>
+<small>প্রশ্ন ও উত্তর লিখবেন।</small>
+
+<textarea id="shortContent" placeholder="প্রশ্ন: বাংলাদেশের জাতীয় ফুলের নাম কী?
+উত্তর: শাপলা।
+
+---
+
+প্রশ্ন: ...
+উত্তর: ..."></textarea>
+
+</div>
+
+<div id="cqFormat" style="display:none">
+
+<h3>সৃজনশীল প্রশ্ন ফরম্যাট</h3>
+<small>উদ্দীপক এবং ক/খ/গ/ঘ প্রশ্ন ও উত্তর লিখবেন।</small>
+
+<textarea id="cqContent" placeholder="উদ্দীপক:
+রহিম একটি উদ্ভিদের পাতা পর্যবেক্ষণ করল...
+
+ক) সালোকসংশ্লেষণ কী?
+উত্তর: ...
+
+খ) ক্লোরোফিল কী?
+উত্তর: ...
+
+গ) উদ্দীপকের আলোকে ব্যাখ্যা কর।
+উত্তর: ...
+
+ঘ) উদ্ভিদের খাদ্য তৈরির প্রক্রিয়া বিশ্লেষণ কর।
+উত্তর: ...
+
+---
+
+উদ্দীপক:
+...
+
+ক) ...
+উত্তর: ...
+
+খ) ...
+উত্তর: ...
+
+গ) ...
+উত্তর: ...
+
+ঘ) ...
+উত্তর: ..."></textarea>
+
+</div>
+
+<button type="button" class="secondary"
+onclick="previewQuestions()">
+প্রশ্নের সংখ্যা ও Preview দেখুন
+</button>
+
+<div id="preview"></div>
+
+<button id="importBtn" onclick="importQuestions()">
+Database-এ সব প্রশ্ন Import করুন
 </button>
 
 <div id="message"></div>
+
 </div>
 
 </main>
 
+<footer style="text-align:center;padding:20px;background:#0756a3;color:white">
+© 2026 Study Care BD
+</footer>
+
 <script>
+
 function changeType(){
+
  const type=document.getElementById("type").value;
- document.getElementById("mcqFields").style.display=
-   type==="mcq"?"block":"none";
- document.getElementById("cqFields").style.display=
-   type==="cq"?"block":"none";
- document.getElementById("answerFields").style.display=
-   type==="short"?"block":"none";
+
+ document.getElementById("mcqFormat").style.display=
+ type==="mcq"?"block":"none";
+
+ document.getElementById("shortFormat").style.display=
+ type==="short"?"block":"none";
+
+ document.getElementById("cqFormat").style.display=
+ type==="cq"?"block":"none";
+
+ document.getElementById("preview").style.display="none";
 }
 
-let partCount=0;
+function getContent(){
 
-function addPart(){
- if(partCount>=4){
-   alert("সর্বোচ্চ চারটি অংশ যোগ করা যাবে।");
-   return;
- }
- partCount++;
- const box=document.createElement("div");
- box.className="partbox";
- box.innerHTML=`
- <h4>অংশ ${partCount}</h4>
- <label>অংশের নাম</label>
- <input class="partLabel" value="${["ক","খ","গ","ঘ"][partCount-1]}">
- <label>উপপ্রশ্ন</label>
- <textarea class="partQuestion" placeholder="উপপ্রশ্ন লিখুন"></textarea>
- <label>উত্তর</label>
- <textarea class="partAnswer" placeholder="উত্তর লিখুন"></textarea>
- <label>নম্বর</label>
- <input class="partMarks" type="number" min="1" value="1">
- `;
- document.getElementById("parts").appendChild(box);
+ const type=document.getElementById("type").value;
+
+ if(type==="mcq")
+ return document.getElementById("mcqContent").value.trim();
+
+ if(type==="short")
+ return document.getElementById("shortContent").value.trim();
+
+ return document.getElementById("cqContent").value.trim();
+}
+
+function countQuestions(content){
+
+ return content.split(/^\s*---\s*$/m)
+ .map(x=>x.trim())
+ .filter(Boolean).length;
 }
 
 function showMessage(text,success){
+
  const box=document.getElementById("message");
+
  box.textContent=text;
  box.className=success?"success":"error";
  box.style.display="block";
 }
 
-async function saveQuestion(){
- const btn=document.getElementById("saveBtn");
+function previewQuestions(){
+
+ const content=getContent();
+
+ const count=countQuestions(content);
+
+ const box=document.getElementById("preview");
+
+ if(!content){
+ showMessage("প্রশ্নের তথ্য লিখুন।",false);
+ return;
+ }
+
+ if(count>500){
+ showMessage("একবারে সর্বোচ্চ ৫০০টি প্রশ্ন Import করা যাবে।",false);
+ return;
+ }
+
+ box.textContent=
+ "প্রশ্নের ধরন: "+document.getElementById("type").value+
+ "\nমোট প্রশ্ন: "+count+
+ "\n\nপ্রশ্নের নমুনা:\n\n"+
+ content.split(/^\s*---\s*$/m)[0];
+
+ box.style.display="block";
+
+ showMessage("Preview তৈরি হয়েছে। তথ্য যাচাই করুন।",true);
+}
+
+async function importQuestions(){
+
+ const btn=document.getElementById("importBtn");
+
  const key=document.getElementById("adminKey").value.trim();
  const classLevel=document.getElementById("class").value;
  const subject=document.getElementById("subject").value.trim();
  const chapter=document.getElementById("chapter").value.trim();
  const type=document.getElementById("type").value;
- const question=document.getElementById("question").value.trim();
+ const source=document.getElementById("source").value;
+ const difficulty=document.getElementById("difficulty").value;
+ const content=getContent();
 
- if(!key||!classLevel||!subject||!chapter||!question){
-   showMessage("সব প্রয়োজনীয় তথ্য পূরণ করুন।",false);
-   return;
+ const count=countQuestions(content);
+
+ if(!key||!classLevel||!subject||!chapter||!content){
+ showMessage("সব প্রয়োজনীয় তথ্য পূরণ করুন।",false);
+ return;
  }
 
- let options=[];
- let answer="";
-
- if(type==="mcq"){
-   options=[
-    document.getElementById("optA").value.trim(),
-    document.getElementById("optB").value.trim(),
-    document.getElementById("optC").value.trim(),
-    document.getElementById("optD").value.trim()
-   ];
-   if(options.some(x=>!x)){
-     showMessage("চারটি অপশন পূরণ করুন।",false);
-     return;
-   }
-   answer=document.getElementById("correct").value;
+ if(count>500){
+ showMessage("একবারে সর্বোচ্চ ৫০০টি প্রশ্ন Import করা যাবে।",false);
+ return;
  }
 
- let cqParts=[];
-
- if(type==="cq"){
-   const boxes=document.querySelectorAll(".partbox");
-   if(!boxes.length){
-     showMessage("সৃজনশীল প্রশ্নের অন্তত একটি অংশ যোগ করুন।",false);
-     return;
-   }
-
-   for(const box of boxes){
-     const label=box.querySelector(".partLabel").value.trim();
-     const q=box.querySelector(".partQuestion").value.trim();
-     const a=box.querySelector(".partAnswer").value.trim();
-     const marks=Number(box.querySelector(".partMarks").value)||1;
-
-     if(!q){
-       showMessage("প্রতিটি অংশের উপপ্রশ্ন লিখুন।",false);
-       return;
-     }
-     cqParts.push({
-       label,question:q,answer:a,marks
-     });
-   }
- }
-
- if(type==="short"){
-   answer=document.getElementById("answer").value.trim();
-   if(!answer){
-     showMessage("উত্তর লিখুন।",false);
-     return;
-   }
+ if(!confirm("মোট "+count+"টি প্রশ্ন Database-এ Import করবেন?")){
+ return;
  }
 
  const payload={
-   class_level:classLevel,
-   subject,
-   chapter,
-   question_type:type,
-   question_text:question,
-   answer_text:answer,
-   options,
-   cq_parts:cqParts,
-   source:document.getElementById("source").value
+ class:classLevel,
+ subject:subject,
+ chapter:chapter,
+ question_type:type,
+ source:source,
+ difficulty:difficulty,
+ content:content
  };
 
  btn.disabled=true;
- btn.textContent="সংরক্ষণ হচ্ছে...";
+ btn.textContent="Import হচ্ছে...";
 
  try{
-   const response=await fetch("/api/questions",{
-     method:"POST",
-     headers:{
-       "Content-Type":"application/json",
-       "X-Admin-Key":key
-     },
-     body:JSON.stringify(payload)
-   });
 
-   const data=await response.json();
+ const response=await fetch("/api/import",{
+ method:"POST",
+ headers:{
+ "Content-Type":"application/json",
+ "X-Admin-Key":key
+ },
+ body:JSON.stringify(payload)
+ });
 
-   if(!response.ok||!data.success){
-     throw new Error(data.message||"প্রশ্ন সংরক্ষণ করা যায়নি");
-   }
+ const data=await response.json();
 
-   showMessage(
-     "সফলভাবে প্রশ্ন সংরক্ষিত হয়েছে। Question ID: "+data.id,
-     true
-   );
+ if(!response.ok||!data.success){
+ throw new Error(data.message||"Import ব্যর্থ হয়েছে");
+ }
 
-   document.getElementById("question").value="";
-   ["optA","optB","optC","optD","answer"].forEach(id=>{
-     document.getElementById(id).value="";
-   });
-   document.getElementById("parts").innerHTML="";
-   partCount=0;
+ showMessage(
+ "Import সফল হয়েছে!\n"+
+ JSON.stringify(data,null,2),
+ true
+ );
 
  }catch(error){
-   showMessage("সমস্যা: "+error.message,false);
+
+ showMessage("সমস্যা: "+error.message,false);
+
  }finally{
-   btn.disabled=false;
-   btn.textContent="Database-এ প্রশ্ন সংরক্ষণ করুন";
+
+ btn.disabled=false;
+ btn.textContent="Database-এ সব প্রশ্ন Import করুন";
+
  }
+
 }
 
 changeType();
+
 </script>
 
 </body>
