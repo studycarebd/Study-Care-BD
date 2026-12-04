@@ -314,15 +314,14 @@ async function importQuestions(request, env) {
         for (const part of q.parts) {
           childStatements.push(
             env.DB.prepare(`
-              INSERT INTO cq_parts
-              (question_id, part_label, part_question, part_answer, marks)
-              VALUES (?, ?, ?, ?, ?)
+             INSERT INTO cq_parts
+(question_id, part_label, part_question, part_answer)
+VALUES (?, ?, ?, ?)
             `).bind(
-              questionId,
-              part.label,
-              part.question,
-              part.answer,
-              1
+             questionId,
+  part.label,
+  part.question,
+  part.answer
             )
           );
         }
